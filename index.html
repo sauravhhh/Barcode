@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barcode Generator</title>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .barcode-logo {
+            display: flex;
+            align-items: center;
+            height: 50px;
+            margin-right: 15px;
+        }
+        
+        .barcode-line {
+            width: 4px;
+            height: 100%;
+            background-color: #333;
+            margin: 0 2px;
+        }
+        
+        .barcode-line.tall {
+            height: 100%;
+        }
+        
+        .barcode-line.medium {
+            height: 75%;
+        }
+        
+        .barcode-line.short {
+            height: 50%;
+        }
+        
+        h1 {
+            color: #333;
+            font-weight: 300;
+            letter-spacing: 1px;
+            font-size: 32px;
+        }
+        
+        .generator-card {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #777;
+            font-size: 14px;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            font-size: 16px;
+            background-color: #fafafa;
+            transition: all 0.3s ease;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #ddd;
+            background-color: #fff;
+            box-shadow: 0 0 0 2px rgba(0,0,0,0.05);
+        }
+        
+        .format-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .format-option {
+            padding: 8px 15px;
+            background-color: #f5f5f5;
+            border: 1px solid #eee;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        
+        .format-option:hover {
+            background-color: #ebebeb;
+        }
+        
+        .format-option.active {
+            background-color: #e0e0e0;
+            border-color: #ccc;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .checkbox-group label {
+            margin-bottom: 0;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .generate-btn {
+            background-color: #e0e0e0;
+            color: #333;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .generate-btn:hover {
+            background-color: #d0d0d0;
+        }
+        
+        .barcode-container {
+            background-color: #fafafa;
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 150px;
+            margin-top: 20px;
+        }
+        
+        #barcode {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        .download-btn {
+            background-color: #f0f0f0;
+            color: #555;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            display: none;
+        }
+        
+        .download-btn:hover {
+            background-color: #e5e5e5;
+        }
+        
+        .download-btn.show {
+            display: inline-block;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            color: #999;
+            font-size: 14px;
+            margin-top: auto;
+        }
+        
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+            
+            .generator-card {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .barcode-logo {
+                height: 40px;
+                margin-right: 10px;
+            }
+            
+            .barcode-line {
+                width: 3px;
+                margin: 0 1.5px;
+            }
+            
+            .logo-container {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <div class="barcode-logo">
+                    <div class="barcode-line tall"></div>
+                    <div class="barcode-line short"></div>
+                    <div class="barcode-line medium"></div>
+                    <div class="barcode-line tall"></div>
+                    <div class="barcode-line short"></div>
+                    <div class="barcode-line medium"></div>
+                    <div class="barcode-line tall"></div>
+                    <div class="barcode-line short"></div>
+                    <div class="barcode-line medium"></div>
+                    <div class="barcode-line tall"></div>
+                </div>
+                <h1>Barcode Generator</h1>
+            </div>
+        </header>
+        
+        <div class="generator-card">
+            <div class="input-group">
+                <label for="barcodeText">Enter text or number</label>
+                <input type="text" id="barcodeText" placeholder="Type here to generate barcode">
+                <div class="error-message" id="errorMessage"></div>
+            </div>
+            
+            <div class="input-group">
+                <label>Select barcode format</label>
+                <div class="format-selector">
+                    <div class="format-option active" data-format="CODE128">CODE128</div>
+                    <div class="format-option" data-format="CODE39">CODE39</div>
+                </div>
+            </div>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" id="showText" checked>
+                <label for="showText">Show text below barcode</label>
+            </div>
+            
+            <button class="generate-btn" id="generateBtn">Generate Barcode</button>
+            
+            <div class="barcode-container">
+                <svg id="barcode"></svg>
+            </div>
+            
+            <button class="download-btn" id="downloadBtn">Download Barcode</button>
+        </div>
+    </div>
+    
+    <footer>
+        Made with ❤️ by Sauravhhh
+    </footer>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const barcodeText = document.getElementById('barcodeText');
+            const generateBtn = document.getElementById('generateBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const formatOptions = document.querySelectorAll('.format-option');
+            const errorMessage = document.getElementById('errorMessage');
+            const showTextCheckbox = document.getElementById('showText');
+            let selectedFormat = 'CODE128';
+            
+            // Generate barcode on button click
+            generateBtn.addEventListener('click', generateBarcode);
+            
+            // Generate barcode on Enter key press
+            barcodeText.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    generateBarcode();
+                }
+            });
+            
+            // Format selection
+            formatOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    formatOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedFormat = this.getAttribute('data-format');
+                    // Clear any existing error message when format changes
+                    errorMessage.style.display = 'none';
+                });
+            });
+            
+            // Show/hide text checkbox change
+            showTextCheckbox.addEventListener('change', function() {
+                // If barcode already exists, regenerate with new setting
+                if (barcodeText.value.trim()) {
+                    generateBarcode();
+                }
+            });
+            
+            // Download barcode
+            downloadBtn.addEventListener('click', function() {
+                const svg = document.getElementById('barcode');
+                const svgData = new XMLSerializer().serializeToString(svg);
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                
+                img.onload = function() {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.fillStyle = 'white';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                    
+                    const pngFile = canvas.toDataURL('image/png');
+                    const downloadLink = document.createElement('a');
+                    downloadLink.download = 'barcode.png';
+                    downloadLink.href = pngFile;
+                    downloadLink.click();
+                };
+                
+                img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+            });
+            
+            function generateBarcode() {
+                const text = barcodeText.value.trim();
+                
+                // Hide any previous error message
+                errorMessage.style.display = 'none';
+                
+                if (!text) {
+                    showError('Please enter text or number to generate barcode');
+                    return;
+                }
+                
+                try {
+                    JsBarcode("#barcode", text, {
+                        format: selectedFormat,
+                        width: 2,
+                        height: 100,
+                        displayValue: showTextCheckbox.checked,
+                        background: "#fafafa",
+                        lineColor: "#333"
+                    });
+                    
+                    downloadBtn.classList.add('show');
+                } catch (error) {
+                    showError('Error generating barcode. Please check your input and try again.');
+                    console.error(error);
+                }
+            }
+            
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+                      </html>
